@@ -16,6 +16,7 @@
 - If two patterns in the code conflict, follow the newer, tested one, say why, and point out the other.
 - Decide what "done" means before starting, and check it at the end.
 - After each significant step, say what is done, what is verified and what is left.
+- Comment only a why the code cannot show, in one line. No comments that restate the code, and no history in code (dates, ticket IDs, who decided what): that goes in the commit message. Delete a stale comment in lines you touch; leave untouched files alone. A hook (comment-guard) enforces this on Edit/Write, so change code with those tools, not shell scripts.
 
 ## Checks before calling something done
 - Run the checks the project has (typecheck, lint, tests, format check, build) and report each command with its result.

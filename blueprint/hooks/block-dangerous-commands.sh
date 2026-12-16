@@ -109,7 +109,7 @@ MAXDEPTH=64      # nested $( ) / ` ` / subshell scans
 
 # $(< /dev/stdin) reads in blocks; `read -d ''` reads a pipe one byte per syscall (~100 ms
 # on a large command). Fall back to read where /dev/stdin cannot be opened.
-input=$(< /dev/stdin) 2>/dev/null || IFS= read -r -d '' input
+{ input=$(< /dev/stdin); } 2>/dev/null || IFS= read -r -d '' input
 MAX_INPUT_BYTES=131072
 [ ${#input} -gt $MAX_INPUT_BYTES ] && deny "hook input too large for the safety check (${#input} bytes > $MAX_INPUT_BYTES) -- split the command or write a script file."
 cmd=''

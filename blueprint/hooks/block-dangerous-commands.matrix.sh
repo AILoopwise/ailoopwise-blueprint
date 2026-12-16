@@ -809,5 +809,13 @@ check allow set\ -e\;\ set\ -x
 echo "-- pass 5: raw hook input over 128 KB blocks before any parsing (jq and no-jq) --"
 jsoncheck block "{\"tool_input\":{\"command\":\"ls\",\"description\":\"$(printf 'x%.0s' $(seq 1 132000))\"}}"
 
+echo "-- pass 6: stdin is a socket, as Claude Code sends it: an allowed command prints nothing --"
+if command -v node >/dev/null 2>&1; then
+  if HOOK="$HOOK" node -e '
+    const r = require("child_process").spawnSync("bash", [process.env.HOOK], { input: JSON.stringify({ tool_input: { command: "ls -la" } }), encoding: "utf8" });
+    process.exit(r.status === 0 && r.stderr === "" ? 0 : 1)'; then pass=$((pass+1));
+  else fail=$((fail+1)); echo "  MISMATCH allowed command over a socket: expected exit 0 and no output"; fi
+fi
+
 echo "-- pass=$pass fail=$fail --"
 [ $fail -eq 0 ]

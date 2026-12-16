@@ -60,7 +60,7 @@ Bevor Claude Code einen Shell-Befehl ausführt, liest der Wächter ihn und entsc
 
 - Er schaut auch in Ketten, Subshells, `bash -c "…"`, `$( … )`, `if`/`for`-Blöcke und `git -C <ordner>`.
 - **Wenn die Prüfung selbst scheitert** (Absturz, Zeitüberschreitung, zu große Eingabe), wird der Befehl blockiert, nicht durchgewunken. Der Befehls-Wächter funktioniert auch ohne `jq`; die anderen Schutz-Hooks blockieren Änderungen, bis `jq` installiert ist.
-- Seine Testmatrix mit 716 Fällen läuft bei jeder Änderung, unter Linux, macOS und Windows.
+- Seine Testmatrix mit 717 Fällen läuft bei jeder Änderung, unter Linux, macOS und Windows.
 - Bekannte Grenzen stehen oben in [`block-dangerous-commands.sh`](blueprint/hooks/block-dangerous-commands.sh). Er ist ein Sicherheitsnetz, keine Sandbox.
 
 Andere Hooks prüfen Änderungen auf Geheimnisse, schützen sensible Dateien und führen am Ende einer Sitzung die Prüfungen deines Projekts aus. Diese Prüfungen laufen nur in Projekten, die du auf deinem eigenen Rechner mit dem Blueprint eingerichtet hast, nie in einem Ordner, den du gerade heruntergeladen hast.

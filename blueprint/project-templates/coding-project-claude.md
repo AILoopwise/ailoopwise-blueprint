@@ -9,21 +9,17 @@
 ## Commands
 - Install: [command]
 - Dev server: [command]
-- Test: [command]
+- Test: [command] · one file: [command]
 - Lint: [command]
 - Typecheck: [command]
 - Format check: [command]
 - Build: [command]
 - All checks in one: [command, e.g. `pnpm run check`]
 
-## Layout
-- `[folder]/` — [what lives there]
-- `[folder]/` — [what lives there]
-
-## Conventions
-- [Naming]
-- [Where tests live]
-- [Anything a newcomer would get wrong]
+## Not visible in the code
+- [Decisions made outside the repo: how deploys work, which of two patterns new code uses]
+- [Traps: a folder that looks unused but is live, a variable the tests need]
+- [Anything you had to correct twice]
 
 ## Rules
 - [What the AI must not do in this project, as specific sentences]

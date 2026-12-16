@@ -46,6 +46,7 @@ A proper change is minimal, targeted, and explained. If a fix exceeds 10 lines, 
 When you finish, provide:
 - What was changed and why (one sentence each)
 - Files modified with specific changes
-- Verification results (tests, lint, type check)
+- Verification results with the command output pasted in. "Passed" without output is a claim, not evidence; name any skipped check and why
+- What you did not verify: untested paths, skipped checks, assumptions
 - Risk assessment
 - Recommendation for tasks/lessons.md if recurring pattern

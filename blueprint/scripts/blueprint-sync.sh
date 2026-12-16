@@ -52,8 +52,8 @@ fi
 . "$BLUEPRINT/scripts/lib-install.sh"
 
 HOOK_SCRIPTS=()
-for hook in "$BLUEPRINT/hooks/"*.sh; do
-  case "$(basename "$hook")" in *.matrix.sh) continue ;; esac
+for hook in "$BLUEPRINT/hooks/"*.sh "$BLUEPRINT/hooks/"*.mjs; do
+  case "$(basename "$hook")" in *.matrix.sh|*.test.mjs) continue ;; esac
   HOOK_SCRIPTS+=("$hook")
 done
 

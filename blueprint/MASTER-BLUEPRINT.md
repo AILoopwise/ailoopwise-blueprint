@@ -25,6 +25,8 @@ blueprint/
 │   ├── defer-to-project.matrix.sh           tests: which global hooks step aside for a project copy
 │   ├── protect-sensitive-files.sh
 │   ├── detect-secrets-in-code.sh
+│   ├── comment-guard.mjs        keeps history and long comments out of code (needs node)
+│   ├── comment-guard.test.mjs   tests for the hook above
 │   ├── format-and-lint.sh
 │   ├── owasp-check.sh
 │   ├── audit-dependencies.sh
@@ -86,9 +88,10 @@ Hooks run outside the model, at no context cost. The ones that exit with code 2 
 | `block-dangerous-commands.sh` | PreToolUse (Bash) | Blocks `rm -rf` of root, home, the project or its parent, hard resets, `git clean -fd`, force-push, `git checkout`/`git restore` of files, destructive SQL, commands that print secrets, `npm publish` |
 | `protect-sensitive-files.sh` | PreToolUse (Edit/Write) | Blocks writes to `.env`, lockfiles, `.git/`, `.ssh/`, keys |
 | `detect-secrets-in-code.sh` | PreToolUse (Edit/Write) | Blocks a write that contains an API key, private key or password-bearing URL |
+| `comment-guard.mjs` | PreToolUse (Edit), PostToolUse (Write) | Sends back new code comments that carry dates, ticket IDs or run over two lines; does nothing without node; `COMMENT_GUARD=off` switches it off |
 | `format-and-lint.sh` | PostToolUse (Edit/Write) | Runs the project's own `eslint --fix` on JS/TS files (never downloads eslint) |
-| `owasp-check.sh` | PostToolUse (Edit/Write) | Warns about SQL injection, `innerHTML`, `eval`, `shell=True` and similar |
-| `audit-dependencies.sh` | PostToolUse (Bash) | Runs the package manager's audit after an install |
+| `owasp-check.sh` | PostToolUse (Edit/Write) | Warns Claude about SQL injection, `innerHTML`, `eval`, `shell=True` and similar in the text it just wrote; the write stays |
+| `audit-dependencies.sh` | PostToolUse (Bash) | Runs the package manager's audit after an install and tells Claude if it finds vulnerabilities |
 | `quality-check.sh` | Stop | Typecheck, lint, format check and (when code changed) tests; blocks the stop once if types or tests fail |
 
 Test the command guard after changing it: `bash blueprint/hooks/block-dangerous-commands.matrix.sh blueprint/hooks/block-dangerous-commands.sh`.
@@ -134,7 +137,7 @@ If `/new-project` is not available, ask Claude to read `blueprint/skills/new-pro
 
 ## The project CLAUDE.md
 
-Keep it under about 60 lines: what the project is, the commands to build and test it, the folder layout, conventions, and the rules the AI must not break. Claude reads it every session.
+Keep it under about 60 lines: what the project is, the commands to build and test it, decisions and traps the code does not show, and the rules the AI must not break. Leave out the folder layout and anything else Claude finds by reading the code. Claude reads this file every session.
 
 Rules that only matter for part of the code go into `.claude/rules/<topic>.md`, with a `paths:` list at the top so they load only when Claude works on matching files:
 
@@ -181,7 +184,7 @@ Hooks are copied, not linked, so moving the blueprint folder does not switch the
 
 **Plan mode** (Shift+Tab): Claude reads and plans but changes nothing.
 
-**Context:** `/context` shows how full the context window is (the size depends on the model). Quality drops as it fills: at around two thirds, run `/compact`; if the session goes off track, update `tasks/current.md`, run `/clear`, then `Read tasks/current.md and continue.` `/rewind` undoes recent steps.
+**Context:** start each unrelated task with `/clear`: a focused context gives better answers and costs less. Claude Code compacts a long session on its own, so there is no need to watch the window; `/context` shows how full it is. If a session goes off track, update `tasks/current.md`, run `/clear`, then `Read tasks/current.md and continue.` `/rewind` undoes recent steps.
 
 **End:** `Update tasks/current.md with what we did and the exact next step. Add any lesson to tasks/lessons.md.`
 

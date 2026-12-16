@@ -33,9 +33,9 @@ echo "1. Global CLAUDE.md"
 bp_install_file "$BLUEPRINT/global-claude.md" "$GLOBAL/CLAUDE.md" "$MANIFEST" "CLAUDE.md"
 
 echo "2. Hook scripts"
-for hook in "$BLUEPRINT/hooks/"*.sh; do
+for hook in "$BLUEPRINT/hooks/"*.sh "$BLUEPRINT/hooks/"*.mjs; do
   name="$(basename "$hook")"
-  case "$name" in *.matrix.sh) continue ;; esac   # test file, not a hook
+  case "$name" in *.matrix.sh|*.test.mjs) continue ;; esac   # test file, not a hook
   if bp_ignored "$MANIFEST" "hooks/$name"; then echo "  skipped hooks/$name (listed in .blueprint-ignore)"; continue; fi
   bp_install_file "$hook" "$GLOBAL/hooks/$name" "$MANIFEST" "hooks/$name"
   chmod +x "$GLOBAL/hooks/$name"

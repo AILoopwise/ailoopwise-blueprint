@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Both-directions matrix for the Edit/Write safety hooks: protect-sensitive-files.sh and
-# detect-secrets-in-code.sh.
+# Both-directions matrix for the Edit/Write safety hooks (protect-sensitive-files.sh,
+# detect-secrets-in-code.sh) and the two hooks that warn after the fact (owasp-check.sh, audit-dependencies.sh).
 # Run:  bash edit-write-hooks.matrix.sh [hooks-dir] [extra bash args, e.g. --posix]
 # Every case runs twice: with jq as installed, and with a jq whose output lines end in CRLF,
 # the way native jq.exe behaves under Git Bash on Windows. Both runs must give the expected
@@ -70,6 +70,28 @@ case_ allow "$D" "$(write_json 'C:\proj\docs\notes.md' "key: $KEY")"
 case_ allow "$D" "$(write_json 'C:\proj\.env.example' "AWS_KEY=$KEY")"
 case_ allow "$D" "$(write_json 'proj\test\fixtures\aws.json' "{\"k\":\"$KEY\"}")"
 case_ allow "$D" "$(write_json 'C:\proj\src\a.js' 'const x = 1;')"
+
+echo "-- owasp-check: a warning reaches Claude (exit 2 after the write), only for text this call added --"
+mkdir -p "$T/src"; printf 'el.innerHTML = x;\n' > "$T/src/old.js"
+O=owasp-check
+case_ block "$O" "$(write_json "$T/src/old.js" 'el.innerHTML = x;')"
+case_ block "$O" "$(edit_json "$T/src/old.js" 'el.innerHTML = y;')"
+case_ allow "$O" "$(edit_json "$T/src/old.js" 'const z = 1;')"
+case_ allow "$O" "$(write_json "$T/src/old.md" 'el.innerHTML = x;')"
+
+echo "-- audit-dependencies: silent when the audit is clean, reaches Claude when it finds something --"
+mkdir -p "$T/npm-ok" "$T/npm-bad"
+printf '#!/bin/sh\necho "found 0 vulnerabilities"\n' > "$T/npm-ok/npm"
+printf '#!/bin/sh\necho "1 high severity vulnerability"; exit 1\n' > "$T/npm-bad/npm"
+chmod +x "$T/npm-ok/npm" "$T/npm-bad/npm"
+bash_json() { "$REALJQ" -nc --arg c "$1" '{tool_name:"Bash",tool_input:{command:$c}}'; }
+audit_case() { # expect fake-npm-dir command
+  local got; got=$(run_hook audit-dependencies "$(bash_json "$3")" "$T/$2:$PATH")
+  if [ "$got" = "$1" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "  MISMATCH audit-dependencies $2 '$3': expected=$1 got=$got"; fi
+}
+audit_case allow npm-ok 'npm install left-pad'
+audit_case block npm-bad 'npm install left-pad'
+audit_case allow npm-bad 'npm test'
 
 echo "-- no jq on PATH: both hooks fail CLOSED (exit 2) with a one-line reason --"
 for h in "$P" "$D"; do

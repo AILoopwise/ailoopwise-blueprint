@@ -32,6 +32,15 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/detect-secrets-in-code.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/comment-guard.mjs"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -54,6 +63,15 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/audit-dependencies.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "command -v node >/dev/null 2>&1 || exit 0; node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/comment-guard.mjs"
           }
         ]
       }

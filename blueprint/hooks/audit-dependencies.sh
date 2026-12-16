@@ -16,7 +16,8 @@ esac
 set -euo pipefail
 
 # Dependency vulnerability audit — PostToolUse on Bash
-# WARNS (non-blocking) after package install commands by running audit.
+# Runs the package manager's audit after an install and tells Claude (exit 2: the install already
+# happened, Claude sees the stderr) only when it finds vulnerabilities.
 # Layer: BLUEPRINT (project-level)
 
 input=$(cat)
@@ -28,33 +29,32 @@ command=$(echo "$input" | jq -r '.tool_input.command // empty')
 # Only trigger on package install commands
 echo "$command" | grep -qE '(npm (install|i)( |$)|yarn (add|install)( |$)|pnpm (install|add)( |$)|bun (install|add)( |$))' || exit 0
 
-echo "=== Dependency security audit ===" >&2
+run_audit() { # audit command and its arguments
+    local out rc=0
+    out=$("$@" 2>&1) || rc=$?
+    if [ "$rc" -ne 0 ] && echo "$out" | grep -qiE 'vulnerab|severity'; then
+        { echo "=== Dependency security audit: vulnerabilities found ==="; echo "$out" | head -20; } >&2
+        exit 2
+    fi
+}
 
 if echo "$command" | grep -qE '^npm '; then
-    if command -v npm &>/dev/null; then
-        npm audit --omit=dev 2>&1 | head -20 >&2 || true
-    fi
+    command -v npm &>/dev/null && run_audit npm audit --omit=dev
 elif echo "$command" | grep -qE '^pnpm '; then
-    if command -v pnpm &>/dev/null; then
-        pnpm audit --prod 2>&1 | head -20 >&2 || true
-    fi
+    command -v pnpm &>/dev/null && run_audit pnpm audit --prod
 elif echo "$command" | grep -qE '^yarn '; then
     if command -v yarn &>/dev/null; then
         # Detect Yarn version: Berry (2+) uses different audit syntax
         yarn_version=$(yarn --version 2>/dev/null | cut -d. -f1)
         if [ "$yarn_version" -ge 2 ] 2>/dev/null; then
-            yarn npm audit --all 2>&1 | head -20 >&2 || true
+            run_audit yarn npm audit --all
         else
-            yarn audit --groups dependencies 2>&1 | head -20 >&2 || true
+            run_audit yarn audit --groups dependencies
         fi
     fi
 elif echo "$command" | grep -qE '^bun '; then
     # bun has no native audit — fall back to npm if available
-    if command -v npm &>/dev/null; then
-        npm audit --omit=dev 2>&1 | head -20 >&2 || true
-    fi
+    command -v npm &>/dev/null && run_audit npm audit --omit=dev
 fi
-
-echo "=== End dependency audit ===" >&2
 
 exit 0
