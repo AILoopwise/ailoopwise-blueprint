@@ -46,6 +46,7 @@ jobs:
           bash block-dangerous-commands.matrix.sh ./block-dangerous-commands.sh
           bash defer-to-project.matrix.sh
           bash edit-write-hooks.matrix.sh .
+          node --test comment-guard.test.mjs
 
       # macOS ships bash 3.2 as /bin/bash; the hooks must work there too, not only with a newer bash.
       # /bin goes first on PATH so the plain `bash` the matrices call is /bin/bash as well.
@@ -71,7 +72,8 @@ jobs:
           # jq -e sets the exit code from the result, so Windows CRLF output cannot break the comparison.
           jq -e '.model == "keep-me"' "$s"
           jq -e '[.hooks.PreToolUse[]?.hooks[]?.command] | length > 0' "$s"
-          jq -e '[.hooks[][].hooks[].command] | group_by(.) | map(select(length > 1)) | length == 0' "$s"
+          # comment-guard runs on two events on purpose, so look for repeats within one event.
+          jq -e '[.hooks[] | [.[].hooks[].command] | group_by(.)[] | select(length > 1)] | length == 0' "$s"
           hook="$HOME/.claude/hooks/block-dangerous-commands.sh"
           rc=0; printf '%s' '{"tool_name":"Bash","tool_input":{"command":"rm -rf ."}}' | bash "$hook" >/dev/null 2>&1 || rc=$?
           test "$rc" -eq 2

@@ -60,7 +60,7 @@ Before Claude Code runs a shell command, the guard reads it and decides. It is t
 
 - It looks inside chains, subshells, `bash -c "…"`, `$( … )`, `if`/`for` blocks and `git -C <folder>`.
 - **If the check itself fails** (a crash, a timeout, input too large), the command is blocked, not waved through. The command guard also works without `jq`; the other safety hooks block edits until `jq` is installed.
-- Its test matrix of 716 cases runs on every change, on Linux, macOS and Windows.
+- Its test matrix of 717 cases runs on every change, on Linux, macOS and Windows.
 - Known limits are written at the top of [`block-dangerous-commands.sh`](blueprint/hooks/block-dangerous-commands.sh). It is a safety net, not a sandbox.
 
 Other hooks scan edits for secrets, protect sensitive files, and run your project's checks at the end of a session. Those checks only run in projects you set up with the blueprint on your own machine, never in a folder you just downloaded.

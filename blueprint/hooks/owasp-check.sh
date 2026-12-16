@@ -16,12 +16,13 @@ esac
 set -euo pipefail
 
 # OWASP vulnerability pattern detection — PostToolUse on Edit|Write
-# WARNS (non-blocking) about common vulnerability patterns in written code.
+# Warns Claude (exit 2: the write already happened, Claude sees the stderr) about common
+# vulnerability patterns in the text this call added.
 # Layer: BLUEPRINT (project-level)
 
 input=$(cat)
 
-file_path=$(echo "$input" | jq -r '.tool_input.file_path // empty')
+file_path=$(echo "$input" | jq -r '.tool_input.file_path // empty' | tr -d '\r')
 
 [ -z "$file_path" ] && exit 0
 
@@ -36,8 +37,8 @@ fi
 # Skip if file doesn't exist on disk
 [ -f "$file_path" ] || exit 0
 
-# Read from disk (PostToolUse — file is already written, so we scan the full result)
-file_content=$(cat "$file_path")
+# Only the new text: scanning the whole file would repeat old warnings on every edit.
+file_content=$(echo "$input" | jq -r '.tool_input.content // .tool_input.new_string // empty')
 warnings=()
 
 # --- SQL Injection ---
@@ -90,6 +91,8 @@ if [ ${#warnings[@]} -gt 0 ]; then
     for warning in "${warnings[@]}"; do
         echo "  [!] $warning" >&2
     done
+    echo "Pattern match, not proof: fix real ones, ignore false positives." >&2
+    exit 2
 fi
 
 exit 0

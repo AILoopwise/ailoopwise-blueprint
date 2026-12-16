@@ -173,7 +173,7 @@ bp_merged_settings() { # settings_file template -> merged JSON on stdout
 # not registered pointing at a file that was never installed.
 bp_template_without_ignored() { # manifest template_json hooks_dir_of_blueprint
   local ignored=() hook name
-  for hook in "$3"/*.sh; do
+  for hook in "$3"/*.sh "$3"/*.mjs; do
     name="$(basename "$hook")"
     bp_ignored "$1" "hooks/$name" && ignored+=("$name")
   done

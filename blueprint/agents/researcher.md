@@ -43,3 +43,9 @@ When you finish, provide:
 - Supporting evidence with source references
 - Confidence level: HIGH / MEDIUM / LOW
 - Open questions that remain
+- What you did not examine: skipped sources, areas out of scope, anything cut for time
+
+## Precision Rules
+- Prefer primary sources over coverage of them; note each source's publication date.
+- Label vendor and marketing sources; their numbers are "claimed", not "found".
+- Quote numbers, names and dates exactly, never from memory.

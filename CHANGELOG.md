@@ -2,7 +2,15 @@
 
 Versions are dated: `vYYYY.MM.DD`, the day the release is tagged. Each release on GitHub carries the ZIP and its SHA256 checksum.
 
-## Unreleased
+## v2026.12.16
+
+- `owasp-check.sh` and `audit-dependencies.sh` now reach Claude. Before, they ended with exit code 0, so their warnings went nowhere. The OWASP check looks only at newly written text; the audit stays silent when it finds nothing.
+- New hook `comment-guard.mjs`: keeps dates, ticket IDs and long explanations out of code comments.
+- The command guard no longer prints a `/dev/stdin` error line with its messages.
+- Agents now say what they did not check, and the implementer shows the output of its checks.
+- Project template: "Layout" is replaced by "Not visible in the code", following the current Claude Code guidance to leave out what Claude can read itself. The reviewer agent reports correctness and security problems and skips style.
+
+## v2026.10.24
 
 - `/new-project` now sets up the quality checks for coding projects (Step 8): typecheck, lint, format check, unit tests and one `check` command, each proven to fail on a planted error before it counts. Before, the project template only had empty slots for these commands, and the session-end quality hook had nothing to run.
 - pnpm's 7-day delay on new package versions now goes in `pnpm-workspace.yaml` (`minimumReleaseAge: 10080`). pnpm 11 ignores it in `.npmrc` and installed packages only 3 days old.
